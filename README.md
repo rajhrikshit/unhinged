@@ -11,9 +11,24 @@ Vision, prior art and roadmap: [`docs/VISION.md`](docs/VISION.md). Contributor r
 
 ```bash
 npm install
-cp .env.example .env.local     # add ANTHROPIC_API_KEY, or use `ant auth login`
+cp .env.example .env.local
+ant auth login                 # once: signs the SDK in to Claude, no API key needed
 npm run dev                    # creates the local SQLite DB, then serves on :3000
 ```
+
+### Claude credentials
+
+The agents run on unhinged's own Claude account, never on either person's assistant: that keeps
+the bridge neutral and lets us enforce the privacy firewall and safety screen. The client is
+`new Anthropic()` with no arguments, so it picks up whichever credential is present:
+
+| Where | Credential |
+|---|---|
+| Your laptop | `ant auth login` profile ([install `ant`](https://github.com/anthropics/anthropic-cli/releases)) |
+| Deploys, CI | Workload Identity Federation: the host's OIDC token, exchanged for a short-lived token. Variables are in `.env.example`. |
+| Fallback | `ANTHROPIC_API_KEY` with a Console spend limit. It overrides the profile when set. |
+
+`ant auth status` shows which credential is active. Usage is billed to the Console organization.
 
 Set `UNHINGED_FAKE_LLM=1` to click through the whole flow with canned responses and no API cost.
 To try it as two people locally, open the invite link in a different browser or a private window.
