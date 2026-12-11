@@ -98,7 +98,11 @@ Produce:
 - sharedGround: what they both want or both feel, even if they express it differently.
 - misreadings: places where one person likely read hostile or careless intent into something the other meant differently. Name both readings.
 - tensions: needs that genuinely pull in different directions. Don't paper over them.
-- proposals: 2-4 small, concrete, mutual things to try. Each one asks something of both people, or is clearly balanced.
+- proposals: small, concrete, mutual things to try. Each one asks something of both people, or is clearly balanced.
+
+Both people see this next to their private debrief, so keep it short:
+- At most 3 items per list, and 2 proposals at most. Pick the ones that matter most, not everything you noticed.
+- Each item is one or two plain sentences.
 
 Be evenhanded. If your output leans toward one person, rewrite it.`;
 }
