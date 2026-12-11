@@ -39,8 +39,9 @@ Each link locks to the first browser that opens it.
 1. Import the repo into Vercel. Next.js is detected automatically.
 2. Add the **Turso** integration from the Vercel Marketplace. It sets `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`.
 3. Set `ANTHROPIC_API_KEY` (a separate key with a spend limit) and `UNHINGED_ACCESS_CODE` in the project's environment variables.
-4. Create the tables: `npx vercel env pull .env.production.local`, then `npm run db:push:prod`.
-   Re-run this after schema changes. The pulled file is gitignored; delete it when done.
+4. Production deploys apply the schema before building (`vercel-build` runs `drizzle-kit push`
+   when `VERCEL_ENV=production`). Additive changes apply; destructive ones fail the deploy rather
+   than lose data. To push by hand: `npx vercel env pull .env.production.local`, then `npm run db:push:prod`.
 5. Testers start a bridge from `https://<your-app>/?code=<UNHINGED_ACCESS_CODE>`.
 
 ## How a bridge works (Phase 0)
