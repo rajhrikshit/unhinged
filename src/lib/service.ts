@@ -4,7 +4,7 @@ import { db } from "./db";
 import { bridges, participants, type BridgeRow, type ParticipantRow } from "./db/schema";
 import { AnthropicLLM, type LLM } from "./protocol/llm";
 import { FakeLLM } from "./protocol/fake-llm";
-import { draftPacket, intakeReply, runBridge } from "./protocol/bridge";
+import { draftPacket, intakeTurn, runBridge } from "./protocol/bridge";
 import { SharePacketSchema, type ChatTurn, type SharePacket } from "./protocol/schemas";
 
 export class HttpError extends Error {
@@ -113,12 +113,14 @@ export async function sendIntakeMessage(loaded: Loaded, text: string): Promise<C
   if (loaded.me.intake.length >= MAX_INTAKE_TURNS) throw new HttpError(409, "This conversation is full. Draft what to share.");
 
   const history: ChatTurn[] = [...loaded.me.intake, { role: "user", content }];
-  const reply = await intakeReply(getLLM(), ctxOf(loaded), history);
+  const { reply, safety } = await intakeTurn(getLLM(), ctxOf(loaded), history);
   const next: ChatTurn[] = [...history, { role: "assistant", content: reply }];
-  // A new message invalidates any earlier draft.
+  // A new message invalidates any earlier draft. The screen only ever escalates: a halt pauses
+  // the bridge (the person sees support options, the partner sees "in progress"), and a later
+  // calm-looking turn never clears it.
   await db
     .update(participants)
-    .set({ intake: next, packetStatus: "none" })
+    .set({ intake: next, packetStatus: "none", ...(safety.level === "halt" ? { safety } : {}) })
     .where(eq(participants.id, loaded.me.id));
   return next;
 }

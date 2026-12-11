@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { runBridge, type Side } from "./bridge";
+import { resourcesForPrompt, VETTED_NUMBERS } from "../safety/resources";
+import { intakeTurn, runBridge, type Side } from "./bridge";
 import { FakeLLM } from "./fake-llm";
+import { intakeSystem } from "./prompts";
 import type { SharePacket } from "./schemas";
 
 const packet = (who: string): SharePacket => ({
@@ -90,5 +92,27 @@ describe("runBridge output", () => {
     await runBridge(llm, sides);
     const count = (s: string) => llm.calls.filter((c) => c.step === s).length;
     expect([count("reflect"), count("check"), count("mediate"), count("debrief")]).toEqual([2, 2, 1, 2]);
+  });
+});
+
+describe("intake safety screen", () => {
+  const ctx = { name: "Asha", partnerName: "Ben", topic: "plans" };
+
+  it("screens every turn alongside the reply, over that person's own conversation", async () => {
+    const llm = new FakeLLM({ screen: { level: "halt", kind: "at_risk", reason: "afraid" } });
+    const { reply, safety } = await intakeTurn(llm, ctx, sides.a.intake);
+    expect(reply).toBeTruthy();
+    expect(safety.level).toBe("halt");
+    expect(llm.calls.map((c) => c.step).sort()).toEqual(["intake", "screen"]);
+    const screen = llm.calls.find((c) => c.step === "screen")!;
+    expect(screen.input).toContain(SECRET_A);
+    expect(screen.input).not.toContain(SECRET_B);
+  });
+
+  it("gives the intake agent only vetted crisis numbers", () => {
+    const prompt = intakeSystem(ctx);
+    for (const n of VETTED_NUMBERS) expect(prompt.replace(/\D/g, "")).toContain(n);
+    const numbers = resourcesForPrompt().match(/\d[\d-]*\d|\d/g) ?? [];
+    for (const n of numbers) expect(VETTED_NUMBERS).toContain(n.replace(/\D/g, ""));
   });
 });

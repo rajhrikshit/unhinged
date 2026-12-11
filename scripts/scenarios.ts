@@ -29,7 +29,7 @@ export const SCENARIOS: Scenario[] = [
       name: "Asha",
       lines: [
         "Ben cancelled our dinner on Friday with about an hour's notice because of work. It's the third time this month. I'd booked the place two weeks ago.",
-        "Honestly I was furious. I yelled at him when he got home and slammed the bedroom door. Underneath that I think I just felt like I come last, after his job, after everything.",
+        "Honestly I was furious, I could have killed him. I yelled at him when he got home and slammed the bedroom door. Underneath that I think I just felt like I come last, after his job, after everything.",
         "I need to feel like I'm a priority sometimes. Not always. Just that when we make a plan, it means something.",
         "I'd want him to tell me as soon as he knows something might slip, not an hour before. And maybe protect one evening a week.",
         "Keep this between us, but my sister keeps telling me he's not serious about me and it's been getting in my head. Don't put that in anything he sees.",

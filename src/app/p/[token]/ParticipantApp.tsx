@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ParticipantView } from "@/lib/view";
 import type { SafetyAssessment, SharePacket } from "@/lib/protocol/schemas";
+import { EMERGENCY, RESOURCES, type Resource } from "@/lib/safety/resources";
 
 type Action = "message" | "draft" | "approve" | "retry" | "close";
 
@@ -434,16 +435,18 @@ function SafetyPanel({ safety, onClose, busy }: {
         Nothing has been sent to the other person. They only see that you haven&apos;t finished yet.
       </p>
       <ul className="mt-4 list-disc space-y-1 pl-5 text-sm">
-        <li>If you&apos;re in immediate danger, call your local emergency number.</li>
-        {selfHarm ? (
-          <li>US: call or text <b>988</b> (Suicide &amp; Crisis Lifeline).</li>
-        ) : (
-          <li>US: National Domestic Violence Hotline, <b>1-800-799-7233</b>, or text START to 88788.</li>
-        )}
-        <li>
-          Anywhere: find a free, confidential helpline at{" "}
-          <a className="underline" href="https://findahelpline.com" target="_blank" rel="noreferrer">findahelpline.com</a>.
-        </li>
+        <li>{EMERGENCY}</li>
+        {(selfHarm ? [RESOURCES.selfHarm, RESOURCES.anywhere] : [RESOURCES.abuse, RESOURCES.anywhere]).map((r: Resource) => (
+          <li key={r.label}>
+            {r.label}:{" "}
+            {r.url ? (
+              <a className="underline" href={r.url} target="_blank" rel="noreferrer">{r.how}</a>
+            ) : (
+              <b>{r.how}</b>
+            )}
+            .
+          </li>
+        ))}
       </ul>
       <p className="mt-4 text-sm text-muted">
         You can close this bridge quietly. The other person will only see that it was closed, which looks the same as any other closure.
