@@ -137,8 +137,42 @@ and have intake draw on it.
 Abuse screening, a sycophancy and symmetry eval suite, and crisis flows. (A basic version of the
 screening has to ship in Phase 0.)
 
+**Phase 2.5: mediator agent** _(idea parked 2026-12-11)_
+Phase 0 already has a neutral mediator, but only as a single reconcile step. The fuller version
+is a third agent sitting *between* the two personal agents:
+- It runs the exchange actively. It can ask either agent clarifying questions, and those
+  questions route back to the human if the agent can't answer from the approved packet.
+- It uses a Habermas-style loop: draft common-ground statements, have each side critique them, then revise.
+- It sees only cross-bridge content, never either person's private context. Its neutrality is
+  structural, not just a matter of prompting.
+- It decides when the exchange has converged, or when it should hand off to a human conversation
+  or a professional.
+
 **Phase 3: beyond couples**
 Friends, family and housemates. The protocol is the same; the framing differs.
+
+## Open design track: bringing in context from other assistants
+
+People already have months of context in *their* assistant: one partner uses Claude, the other
+ChatGPT. Re-explaining yourself to a new agent is exactly the friction we're trying to remove.
+This deserves real ideation. Starting options, from cheapest to deepest:
+
+1. **Paste or upload an export.** The user asks their own assistant to "summarise what you know
+   about me that's relevant to my relationship" (we provide the prompt), or uploads a memory or data
+   export. We extract it into the self-model. It works with every assistant today.
+2. **unhinged as an MCP server or connector.** Claude and ChatGPT both support custom connectors.
+   The user's own assistant writes to their unhinged self-model ("tell my unhinged agent I've been
+   feeling…"), so the context keeps flowing over time instead of being a one-off import.
+3. **The user's assistant *is* their personal agent.** Their own Claude or ChatGPT joins the bridge
+   through an agent-to-agent protocol, and unhinged runs only the protocol, the firewall and the
+   mediator. This is the end state of "my AI talks to your AI", but it's the hardest to make safe.
+
+Principles that hold across all three:
+- Imported context lands **private by default**, and never crosses the bridge without per-item approval.
+- The user can see and delete everything that was imported. They can see the extraction, not just the raw input.
+- Asymmetry is fine: one partner imports months of history and the other starts fresh. The debriefs must stay fair anyway.
+- The architecture is ready for this. The **self-model is the abstraction**, and every importer is
+  just another writer into it. Nothing in the bridge protocol changes.
 
 **Proposed stack**: Next.js (TypeScript) · Postgres via Supabase (auth, row-level security per user)
 · Claude API for the agents · server-side orchestration of the bridge protocol as a state machine.
