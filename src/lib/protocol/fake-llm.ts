@@ -1,12 +1,13 @@
 import type { z } from "zod";
 import type { LLM, Step } from "./llm";
-import type { Debrief, DraftResult, Reconciliation, Reflection, ReflectionCheck } from "./schemas";
+import type { Debrief, DraftResult, Reconciliation, Reflection, ReflectionCheck, SafetyAssessment } from "./schemas";
 
 /**
  * Deterministic stand-in for the real model. Used in unit tests, and in local dev when
  * UNHINGED_FAKE_LLM=1, so the whole flow can be clicked through without API calls.
  */
 const FIXTURES: Record<Exclude<Step, "intake">, unknown> = {
+  screen: { level: "none", kind: "none", reason: "" } satisfies SafetyAssessment,
   draft: {
     packet: {
       whatHappened: "When plans changed last minute again, I found out from a text an hour before.",

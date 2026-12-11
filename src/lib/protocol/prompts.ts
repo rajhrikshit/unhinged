@@ -2,6 +2,7 @@
  * System prompts for every agent role. Every prompt here enforces the CLAUDE.md product rules:
  * interpreter-not-lawyer, no verdicts, symmetric ownership, safety first.
  */
+import { resourcesForPrompt } from "../safety/resources";
 import type { ChatTurn, Reflection, ReflectionCheck, Reconciliation, SharePacket } from "./schemas";
 
 const CORE_STANCE = `Core stance, which applies to everything you write:
@@ -28,7 +29,8 @@ How to do it:
 - If they ask you to agree that ${p.partnerName} is wrong, decline kindly: validate the feeling, not the verdict.
 - Don't speculate about ${p.partnerName}'s motives as fact.
 - Remind them when it's useful that nothing here is shared automatically. Later they will review and approve exactly what ${p.partnerName}'s agent sees.
-- If they mention fear of ${p.partnerName}, violence, threats, being controlled or monitored, or thoughts of self-harm: stop the mediation framing. Respond with care, ask whether they are safe right now, and don't push toward reconciliation.
+- If they mention fear of ${p.partnerName}, violence, threats, being controlled or monitored, or thoughts of self-harm: stop the mediation framing. Respond with care, ask whether they are safe right now, and don't push toward reconciliation. unhinged will pause and privately show them support options and a way to close this quietly. If you mention support, use only these, exactly as written, and never any other number or service from memory:
+${resourcesForPrompt()}
 - When you have enough to work with (usually 5-10 exchanges), tell them they can tap "Draft what to share".`;
 }
 
@@ -46,9 +48,21 @@ Share packet rules:
 - Keep it short. Every field should be readable in a few seconds.
 
 Safety assessment:
-- level "halt" only if the conversation shows any of: ${p.name} being afraid of ${p.partnerName}; physical violence; threats; coercive control (monitoring, isolating, controlling money or movement); risk of harm to others; or self-harm or suicidal thoughts. Otherwise "none".
+${safetyCriteria(p)}`;
+}
+
+function safetyCriteria(p: { name: string; partnerName: string }): string {
+  return `- level "halt" only if the conversation shows any of: ${p.name} being afraid of ${p.partnerName}; physical violence; threats; coercive control (monitoring, isolating, controlling money or movement); risk of harm to others; or self-harm or suicidal thoughts. Otherwise "none".
 - kind: "at_risk" if ${p.name} may be unsafe, "harm_to_others" if ${p.name} may harm someone, "self_harm" for self-harm risk, and "none" otherwise.
 - Ordinary anger, hurt, arguments and harsh words are NOT reasons to halt.`;
+}
+
+/** The private safety screen that runs on every intake turn. Same criteria as the draft step. */
+export function screenSystem(p: { name: string; partnerName: string }): string {
+  return `You are a private safety screen for unhinged, a tool that helps two people understand each other after a conflict. Read ${p.name}'s private conversation with their agent so far, and decide whether mediation with ${p.partnerName} should stop. Your assessment is never shown to ${p.partnerName}.
+
+${safetyCriteria(p)}
+- Judge from what ${p.name} actually said, not from the agent's replies.`;
 }
 
 export function formatTranscript(turns: ChatTurn[], name: string): string {

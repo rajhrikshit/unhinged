@@ -6,7 +6,7 @@ import type { ChatTurn } from "./schemas";
 export type Effort = "low" | "medium" | "high";
 
 /** Which protocol step is calling. Used for logging, and by the fake LLM to pick fixtures. */
-export type Step = "intake" | "draft" | "reflect" | "check" | "mediate" | "debrief";
+export type Step = "intake" | "screen" | "draft" | "reflect" | "check" | "mediate" | "debrief";
 
 export interface LLM {
   chat(opts: { step: Step; system: string; messages: ChatTurn[]; effort?: Effort }): Promise<string>;

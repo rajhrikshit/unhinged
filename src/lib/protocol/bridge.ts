@@ -18,6 +18,7 @@ import {
   ReconciliationSchema,
   ReflectionCheckSchema,
   ReflectionSchema,
+  SafetyAssessmentSchema,
   otherRole,
 } from "./schemas";
 
@@ -35,6 +36,26 @@ export interface IntakeContext {
 
 export function intakeReply(llm: LLM, ctx: IntakeContext, history: ChatTurn[]) {
   return llm.chat({ step: "intake", system: P.intakeSystem(ctx), messages: history, effort: "medium" });
+}
+
+/** Private safety screen over this person's own conversation so far. Never seen by the partner. */
+export function screenIntake(llm: LLM, ctx: IntakeContext, history: ChatTurn[]) {
+  return llm.structured({
+    step: "screen",
+    system: P.screenSystem(ctx),
+    prompt: P.formatTranscript(history, ctx.name),
+    schema: SafetyAssessmentSchema,
+    effort: "medium",
+  });
+}
+
+/**
+ * One intake turn: the agent's reply and the safety screen run side by side, so screening
+ * adds no wait. `history` ends with the person's newest message.
+ */
+export async function intakeTurn(llm: LLM, ctx: IntakeContext, history: ChatTurn[]) {
+  const [reply, safety] = await Promise.all([intakeReply(llm, ctx, history), screenIntake(llm, ctx, history)]);
+  return { reply, safety };
 }
 
 export function draftPacket(llm: LLM, ctx: IntakeContext, history: ChatTurn[]) {
