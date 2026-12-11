@@ -30,10 +30,21 @@ Product vision, prior art and roadmap: `docs/VISION.md`. Read it before making p
 - Push when a branch reaches a reviewable milestone: the feature works end to end and checks pass.
 - Also push at the end of a working session, so that work never lives only on one laptop.
 - Never push a branch whose checks fail.
-- After the first push, open a PR into `main`. The PR description says what changed, why, and how it was verified.
-- **Only the human merges PRs** (squash merge). Agents never merge into `main`, never push to
-  `main`, and never force-push `main`. Force-pushing your own feature branch is allowed, but only
-  with `--force-with-lease`.
+- After the first push, open a PR into `main` with `gh pr create`. The PR description says what
+  changed, why, and how it was verified.
+- Force-pushing your own feature branch is allowed, but only with `--force-with-lease`.
+
+### When to merge
+- Claude maintains this repo and may merge its own PRs with `gh pr merge --squash --delete-branch`
+  once all of these hold:
+  1. `npm run check` passes on the branch's final commit, and CI passes if it exists.
+  2. The diff has been re-read as a reviewer, not just as its author.
+  3. Every open review comment has been answered.
+- **Ask the user before merging** anything that changes a product invariant (privacy firewall, view
+  filter, safety screening, "your part" symmetry), alters what data is stored or shared, or adds a
+  paid external service.
+- After merging, sync with `git checkout main && git pull --ff-only && git fetch --prune`.
+- Never push directly to `main`, and never force-push `main`. Everything lands through a PR.
 
 ### Never commit
 - Secrets or env files (`.env*`). Keep placeholders in `.env.example` instead.
