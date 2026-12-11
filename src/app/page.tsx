@@ -23,7 +23,8 @@ export default function Home() {
     const res = await fetch("/api/bridges", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(form),
+      // Invite-only while testing: the link testers get carries ?code=…
+      body: JSON.stringify({ ...form, accessCode: new URLSearchParams(window.location.search).get("code") ?? "" }),
     });
     const data = await res.json();
     if (!res.ok) {

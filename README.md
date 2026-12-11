@@ -34,6 +34,15 @@ Set `UNHINGED_FAKE_LLM=1` to click through the whole flow with canned responses 
 To try it as two people locally, open the invite link in a different browser or a private window.
 Each link locks to the first browser that opens it.
 
+## Deploy (Vercel + Turso)
+
+1. Import the repo into Vercel. Next.js is detected automatically.
+2. Add the **Turso** integration from the Vercel Marketplace. It sets `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`.
+3. Set `ANTHROPIC_API_KEY` (a separate key with a spend limit) and `UNHINGED_ACCESS_CODE` in the project's environment variables.
+4. Create the tables: `npx vercel env pull .env.production.local`, then `npm run db:push:prod`.
+   Re-run this after schema changes. The pulled file is gitignored; delete it when done.
+5. Testers start a bridge from `https://<your-app>/?code=<UNHINGED_ACCESS_CODE>`.
+
 ## How a bridge works (Phase 0)
 
 1. **Intake**: each person has a private chat with their own agent.
