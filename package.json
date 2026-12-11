@@ -13,7 +13,8 @@
     "check": "npm run typecheck && npm run lint && npm run test",
     "db:push": "drizzle-kit push",
     "try": "tsx scripts/try-bridge.ts",
-    "db:push:prod": "node --env-file=.env.production.local node_modules/drizzle-kit/bin.cjs push"
+    "db:push:prod": "node --env-file=.env.production.local node_modules/drizzle-kit/bin.cjs push",
+    "vercel-build": "if [ \"$VERCEL_ENV\" = production ]; then drizzle-kit push || exit 1; fi; next build"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
