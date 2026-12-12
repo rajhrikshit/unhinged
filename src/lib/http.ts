@@ -28,11 +28,14 @@ export async function withParticipant(
   req: NextRequest,
   token: string,
   fn?: (loaded: Loaded) => Promise<void>,
+  { deletes = false } = {},
 ): Promise<NextResponse> {
   try {
     const cookie = (id: string) => req.cookies.get(claimCookieName(id))?.value;
     const loaded = await loadByToken(token, cookie);
     if (fn) await fn(loaded);
+    // Nothing left to show once fn deleted the bridge.
+    if (deletes) return NextResponse.json({ deleted: true });
     // Re-read so the view reflects whatever fn changed. The cookie is guaranteed valid now.
     const fresh = await loadByToken(token, () => loaded.me.claimSecret ?? undefined);
     const res = NextResponse.json(buildView(fresh.bridge, fresh.me, fresh.partner));

@@ -39,7 +39,7 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/p/[token]/[
         if (await tryStartRun(l.bridge.id, { allowRetry: true })) startRun(l.bridge.id);
       });
     case "close":
-      return withParticipant(req, token, closeBridge);
+      return withParticipant(req, token, closeBridge, { deletes: true });
     default:
       return errorResponse(new HttpError(404, "Unknown action."));
   }

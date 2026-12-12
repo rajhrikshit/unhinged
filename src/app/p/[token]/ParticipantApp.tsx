@@ -33,6 +33,7 @@ export function ParticipantApp({ token }: { token: string }) {
         });
         const data = await res.json();
         if (!res.ok) setError(data.error ?? "Something went wrong.");
+        else if (data.deleted) setFatal("Closed. Everything from this bridge has been deleted.");
         else setView(data);
         return res.ok;
       } finally {
@@ -410,7 +411,7 @@ function Retry({ act, busy, always }: { act: (a: Action) => Promise<boolean>; bu
 function CloseLink({ act, busy }: { act: (a: Action) => Promise<boolean>; busy: Action | null }) {
   return (
     <button
-      onClick={() => confirm("Close this bridge for both of you? This can't be undone.") && act("close")}
+      onClick={() => confirm("Close and delete this bridge for both of you? Your chats, shares and debriefs are deleted for good.") && act("close")}
       disabled={!!busy}
       className="text-xs text-muted underline"
     >
@@ -449,7 +450,7 @@ function SafetyPanel({ safety, onClose, busy }: {
         ))}
       </ul>
       <p className="mt-4 text-sm text-muted">
-        You can close this bridge quietly. The other person will only see that it was closed, which looks the same as any other closure.
+        You can close this bridge quietly. Everything is deleted, and the other person will only see that their link no longer works, which looks the same as any other closure.
       </p>
       <button onClick={onClose} disabled={!!busy} className="mt-3 rounded-lg border border-border px-3 py-1.5 text-sm">
         Close quietly

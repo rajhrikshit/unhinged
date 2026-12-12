@@ -86,6 +86,12 @@ export default function Home() {
           Not for situations involving fear, violence or control. If you&apos;re in danger, contact local emergency services.
         </p>
       </form>
+
+      <p className="mt-6 text-xs leading-relaxed text-muted">
+        What we keep: your private chat, what you choose to share, and the results, for 30 days. Then
+        it&apos;s deleted, or straight away if either of you closes the bridge. Messages are processed by
+        Anthropic&apos;s Claude, which doesn&apos;t train on them. No accounts, emails or tracking.
+      </p>
     </main>
   );
 }
