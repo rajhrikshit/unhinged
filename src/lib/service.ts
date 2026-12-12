@@ -1,4 +1,4 @@
-import { and, eq, isNull, lt, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, lt, or } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { db } from "./db";
 import { bridges, participants, type BridgeRow, type ParticipantRow } from "./db/schema";
@@ -63,7 +63,7 @@ export async function loadByToken(
   cookieSecret: (participantId: string) => string | undefined,
 ): Promise<Loaded & { newClaim?: string }> {
   const me = await db.query.participants.findFirst({ where: eq(participants.token, token) });
-  if (!me) throw new HttpError(404, "This link isn't valid.");
+  if (!me) throw new HttpError(404, "This link isn't valid, or the bridge was closed and deleted.");
 
   let newClaim: string | undefined;
   if (!me.claimSecret) {
@@ -204,7 +204,26 @@ export async function executeRun(bridgeId: string): Promise<void> {
   }
 }
 
+/** Closing deletes the whole bridge, for both people. Every closure looks the same to the other side. */
 export async function closeBridge(loaded: Loaded) {
   if (loaded.bridge.status === "running") throw new HttpError(409, "The bridge is running. Try again in a minute.");
-  await db.update(bridges).set({ status: "closed" }).where(eq(bridges.id, loaded.bridge.id));
+  await deleteBridges([loaded.bridge.id]);
+}
+
+/** Everything is deleted this long after a bridge starts. The landing page promises this. */
+export const RETENTION_DAYS = 30;
+
+export async function purgeExpired(now = new Date()): Promise<number> {
+  const cutoff = new Date(now.getTime() - RETENTION_DAYS * 24 * 60 * 60 * 1000);
+  const expired = await db.select({ id: bridges.id }).from(bridges).where(lt(bridges.createdAt, cutoff));
+  await deleteBridges(expired.map((b) => b.id));
+  return expired.length;
+}
+
+async function deleteBridges(ids: string[]) {
+  if (!ids.length) return;
+  await db.transaction(async (tx) => {
+    await tx.delete(participants).where(inArray(participants.bridgeId, ids));
+    await tx.delete(bridges).where(inArray(bridges.id, ids));
+  });
 }
